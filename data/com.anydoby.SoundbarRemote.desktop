@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Sound Bar Remote
+Comment=Control a Yamaha sound bar over Bluetooth
+Exec=soundbar-remote
+Icon=audio-speakers
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=yamaha;soundbar;volume;bluetooth;
+StartupWMClass=com.anydoby.SoundbarRemote
