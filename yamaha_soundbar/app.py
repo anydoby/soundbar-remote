@@ -12,7 +12,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 from . import protocol  # noqa: E402
 from .link import SoundbarLink  # noqa: E402
@@ -33,7 +33,8 @@ class Window(Adw.ApplicationWindow):
     def __init__(self, app: Adw.Application, link: SoundbarLink) -> None:
         super().__init__(application=app, title="Sound Bar")
         self.link = link
-        self.set_default_size(420, 720)
+        # Open at the natural size of the content, so that nothing scrolls.
+        self.set_resizable(False)
         self._updating = False
         self._hold: dict[str, float] = {}
         self._volume_timer = 0
@@ -44,7 +45,15 @@ class Window(Adw.ApplicationWindow):
         self.power.connect("notify::active", self._on_power)
         header.pack_end(self.power)
 
-        page = Adw.PreferencesPage()
+        # No scrolled page: volume across the full width, then two columns
+        # (input and display on the left, sound settings on the right).
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18,
+                       margin_top=12, margin_bottom=18, margin_start=18, margin_end=18)
+        columns = Gtk.Box(spacing=24, homogeneous=True)
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        columns.append(left)
+        columns.append(right)
 
         # Volume --------------------------------------------------------
         vol_group = Adw.PreferencesGroup(title="Volume")
@@ -75,7 +84,8 @@ class Window(Adw.ApplicationWindow):
         card.add_css_class("boxed-list")
         card.append(box)
         vol_group.add(card)
-        page.add(vol_group)
+        page.append(vol_group)
+        page.append(columns)
 
         # Input ---------------------------------------------------------
         in_group = Adw.PreferencesGroup(title="Input")
@@ -83,7 +93,7 @@ class Window(Adw.ApplicationWindow):
         self.inputs = Adw.ToggleGroup(homogeneous=True)
         self.inputs.connect("notify::active-name", self._on_input)
         in_group.add(self.inputs)
-        page.add(in_group)
+        left.append(in_group)
 
         # Sound ---------------------------------------------------------
         snd = Adw.PreferencesGroup(title="Sound")
@@ -108,13 +118,13 @@ class Window(Adw.ApplicationWindow):
         self.subwoofer = self._stepper_row(snd, "Subwoofer", "subwoofer_down", "subwoofer_up")
         self.bass = self._stepper_row(snd, "Bass", "bass_down", "bass_up")
         self.treble = self._stepper_row(snd, "Treble", "treble_down", "treble_up")
-        page.add(snd)
+        right.append(snd)
 
         # Display -------------------------------------------------------
         disp = Adw.PreferencesGroup(title="Display")
         self.leds = self._toggle_group(LEDS, self._on_led)
         disp.add(self.leds)
-        page.add(disp)
+        left.append(disp)
 
         self.toast = Adw.ToastOverlay(child=page)
         view = Adw.ToolbarView(content=self.toast)
@@ -263,7 +273,10 @@ class Window(Adw.ApplicationWindow):
 
 class App(Adw.Application):
     def __init__(self) -> None:
-        super().__init__(application_id=APP_ID)
+        flags = Gio.ApplicationFlags.DEFAULT_FLAGS
+        if os.environ.get("SOUNDBAR_SCREENSHOT"):
+            flags |= Gio.ApplicationFlags.NON_UNIQUE  # test runs beside the app
+        super().__init__(application_id=APP_ID, flags=flags)
         self.link: SoundbarLink | None = None
         self.win: Window | None = None
 
