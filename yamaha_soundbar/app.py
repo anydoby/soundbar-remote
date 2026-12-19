@@ -95,12 +95,16 @@ class Window(Adw.ApplicationWindow):
         in_group.add(self.inputs)
         left.append(in_group)
 
+        # Sound mode ----------------------------------------------------
+        mode_group = Adw.PreferencesGroup(title="Sound mode")
+        self._program_names: tuple[str, ...] = ()
+        self.program = Adw.ToggleGroup(homogeneous=True)
+        self.program.connect("notify::active-name", self._on_program)
+        mode_group.add(self.program)
+        left.append(mode_group)
+
         # Sound ---------------------------------------------------------
         snd = Adw.PreferencesGroup(title="Sound")
-        self._program_names: tuple[str, ...] = ()
-        self.program = Adw.ComboRow(title="Sound mode")
-        self.program.connect("notify::selected", self._on_program)
-        snd.add(self.program)
         self.surround_3d = Adw.SwitchRow(title="3D surround",
                                          subtitle="Adds height to surround modes")
         self.surround_3d.connect("notify::active", self._on_switch,
@@ -149,8 +153,9 @@ class Window(Adw.ApplicationWindow):
                 self.inputs.add(Adw.Toggle(name=name, label=LABELS.get(name, name)))
         if s.programs != self._program_names:
             self._program_names = s.programs
-            self.program.set_model(Gtk.StringList.new(
-                [LABELS.get(n, n) for n in s.programs]))
+            self.program.remove_all()
+            for name in s.programs:
+                self.program.add(Adw.Toggle(name=name, label=LABELS.get(name, name)))
 
     def _stepper_row(self, group, title, down_cmd, up_cmd, show_value=True):
         row = Adw.ActionRow(title=title)
@@ -214,11 +219,10 @@ class Window(Adw.ApplicationWindow):
         if self._user("input") and g.get_active_name():
             self.link.command("input_" + g.get_active_name())
 
-    def _on_program(self, row, _p):
-        i = row.get_selected()
-        if i >= len(self._program_names) or not self._user("program"):
+    def _on_program(self, g, _p):
+        name = g.get_active_name()
+        if not name or not self._user("program"):
             return
-        name = self._program_names[i]
         self.link.command("mode_stereo" if name == "stereo" else "program_" + name)
 
     def _on_switch(self, row, _p, key, on_cmd, off_cmd):
@@ -251,7 +255,7 @@ class Window(Adw.ApplicationWindow):
             if s.input in self._input_names and not self._held("input"):
                 self.inputs.set_active_name(s.input)
             if s.program in self._program_names and not self._held("program"):
-                self.program.set_selected(self._program_names.index(s.program))
+                self.program.set_active_name(s.program)
             if s.program is not None:
                 self.surround_3d.set_sensitive(s.program != "stereo")
             if s.surround_3d is not None and not self._held("surround_3d"):
