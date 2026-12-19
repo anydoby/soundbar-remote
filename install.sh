@@ -1,8 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Install for the current user: icons, a menu entry and ~/.local/bin/soundbar-remote.
-#   ./install.sh          Python version (runs from this checkout)
-#   ./install.sh rust     Rust version (builds rust/ with cargo first)
+# Build and install for the current user: ~/.local/bin/soundbar-remote,
+# the icons and a menu entry.
 set -e
 here=$(dirname "$(readlink -f "$0")")
 bin="$HOME/.local/bin"
@@ -10,13 +9,9 @@ apps="$HOME/.local/share/applications"
 icons="$HOME/.local/share/icons/hicolor"
 mkdir -p "$bin" "$apps" "$icons/scalable/apps"
 
-if [ "$1" = rust ]; then
-    (cd "$here/rust" && cargo build --release)
-    rm -f "$bin/soundbar-remote"
-    install -m 755 "$here/rust/target/release/soundbar-remote" "$bin/soundbar-remote"
-else
-    ln -sf "$here/bin/soundbar-remote" "$bin/soundbar-remote"
-fi
+(cd "$here" && cargo build --release)
+rm -f "$bin/soundbar-remote"
+install -m 755 "$here/target/release/soundbar-remote" "$bin/soundbar-remote"
 
 install -m 644 "$here/data/icons/com.anydoby.SoundbarRemote.svg" "$icons/scalable/apps/"
 for dir in "$here"/data/icons/*x*; do

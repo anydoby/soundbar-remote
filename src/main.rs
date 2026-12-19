@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! GTK 4 / libadwaita remote for Yamaha sound bars.
 
+mod cli;
 mod link;
 mod protocol;
 
@@ -399,6 +400,11 @@ fn build(app: &adw::Application) {
 }
 
 fn main() -> glib::ExitCode {
+    // With arguments it is the command line tool; without, the window.
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !args.is_empty() {
+        std::process::exit(cli::main(&args));
+    }
     let mut flags = gtk::gio::ApplicationFlags::empty();
     if std::env::var_os("SOUNDBAR_SCREENSHOT").is_some() {
         flags |= gtk::gio::ApplicationFlags::NON_UNIQUE; // test runs beside the app

@@ -15,6 +15,16 @@ pub const STATUS_REQUEST: &[u8] = &[0x03, 0x05];
 
 pub const VOLUME_MAX: u8 = 50;
 
+/// The names that [`command`] knows, for help texts.
+pub const COMMAND_NAMES: &[&str] = &[
+    "power_on", "power_standby", "input_tv", "input_optical", "input_bluetooth",
+    "input_analog", "input_hdmi", "mute_on", "mute_off", "volume_up", "volume_down",
+    "mode_3d_surround", "mode_surround", "mode_stereo", "program_movie", "program_game",
+    "program_standard", "program_tv", "program_sports", "program_music", "clear_voice_on",
+    "clear_voice_off", "bass_ext_on", "bass_ext_off", "subwoofer_up", "subwoofer_down",
+    "bass_up", "bass_down", "treble_up", "treble_down", "led_bright", "led_dim", "led_off",
+];
+
 pub fn command(name: &str) -> Option<&'static [u8]> {
     Some(match name {
         "power_on" => &[0x40, 0x78, 0x7E],
@@ -316,6 +326,13 @@ impl State {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_command_name_is_known() {
+        for name in COMMAND_NAMES {
+            assert!(command(name).is_some(), "{name}");
+        }
+    }
 
     fn hex(s: &str) -> Vec<u8> {
         (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
