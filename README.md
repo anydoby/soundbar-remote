@@ -1,5 +1,7 @@
 # Sound Bar Remote
 
+![The Sound Bar Remote window, connected to an SR-B40A](docs/screenshot.png)
+
 A Linux desktop remote (GTK 4, libadwaita) for Yamaha sound bars that work
 with the Yamaha "Sound Bar Remote" phone app: SR-B20A, SR-B30A, SR-B40A,
 SR-C20A, SR-C30A, YAS-108 and the ATS models. Tested with an SR-B40A.
