@@ -284,6 +284,11 @@ class App(Adw.Application):
         self.link: SoundbarLink | None = None
         self.win: Window | None = None
 
+    def do_startup(self):
+        Adw.Application.do_startup(self)
+        # The window manager (Alt+Tab, task bar) shows the icon with this name.
+        Gtk.Window.set_default_icon_name(APP_ID)
+
     def do_activate(self):
         if self.win:
             self.win.present()

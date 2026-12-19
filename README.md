@@ -10,11 +10,18 @@ shows the state of the bar live.
 
 ## Install and run
 
-Needs Python 3.14 or later (for BLE L2CAP sockets), PyGObject, GTK 4,
-libadwaita 1.7 or later and BlueZ. No root and no extra Python packages.
+There are two versions with the same window and behaviour:
 
-    ./install.sh          # menu entry and ~/.local/bin/soundbar-remote
-    soundbar-remote       # or: python3 -m yamaha_soundbar
+- **Python** (`yamaha_soundbar/`): needs Python 3.14 or later (for BLE
+  L2CAP sockets), PyGObject, GTK 4, libadwaita 1.7 or later and BlueZ.
+- **Rust** (`rust/`): one binary of about 470 KB. To build it you need
+  cargo and `libgtk-4-dev libadwaita-1-dev`.
+
+Neither needs root.
+
+    ./install.sh          # Python version: menu entry, icon, ~/.local/bin/soundbar-remote
+    ./install.sh rust     # the same with the Rust binary
+    soundbar-remote
 
 Command line, for scripts and testing:
 
