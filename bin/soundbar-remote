@@ -1,5 +1,0 @@
-#!/bin/sh
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# Start the sound bar remote from this checkout.
-here=$(dirname "$(readlink -f "$0")")
-PYTHONPATH="$here/..${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m yamaha_soundbar "$@"
