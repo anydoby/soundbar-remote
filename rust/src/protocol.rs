@@ -247,8 +247,9 @@ impl State {
         }
     }
 
-    fn tone(&mut self, bass: u8, treble: u8) {
-        let (bass, treble) = (bass as i8 as i32, treble as i8 as i32);
+    /// The bar sends treble first, then bass.
+    fn tone(&mut self, treble: u8, bass: u8) {
+        let (treble, bass) = (treble as i8 as i32, bass as i8 as i32);
         if (-6..=6).contains(&bass) {
             self.bass = Some(bass);
         }
@@ -406,7 +407,7 @@ mod tests {
         assert!(s.apply(&[0x13, 0x08]));
         assert_eq!(s.subwoofer, Some(-2));
         assert!(s.apply(&[0x14, 0xFE, 0x03]));
-        assert_eq!((s.bass, s.treble), (Some(-2), Some(3)));
+        assert_eq!((s.treble, s.bass), (Some(-2), Some(3)));
         assert!(s.apply(&[0x15, 0x00, 0x01, 0x00, 0x00]));
         assert_eq!(s.program, Some("stereo"));
         assert!(s.apply(&[0x15, 0x00, 0x00, 0x0C, 0x64]));

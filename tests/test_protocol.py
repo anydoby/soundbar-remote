@@ -77,7 +77,7 @@ class StateTest(unittest.TestCase):
             (b"\x10\x10", lambda: self.assertFalse(s.power)),
             (b"\x11\x0a", lambda: self.assertEqual(s.input, "optical")),
             (b"\x13\x08", lambda: self.assertEqual(s.subwoofer, -2)),
-            (b"\x14\xfe\x03", lambda: self.assertEqual((s.bass, s.treble), (-2, 3))),
+            (b"\x14\xfe\x03", lambda: self.assertEqual((s.treble, s.bass), (-2, 3))),
             (b"\x15\x00\x01\x00\x00", lambda: self.assertEqual(s.program, "stereo")),
             (b"\x15\x00\x00\x0c\x64", lambda: (
                 self.assertEqual(s.program, "game"),

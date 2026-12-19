@@ -188,8 +188,9 @@ class State:
         if 0 <= raw <= 32:
             self.subwoofer = (raw - 16) // 4
 
-    def _tone(self, bass: int, treble: int) -> None:
-        bass, treble = _signed(bass), _signed(treble)
+    def _tone(self, treble: int, bass: int) -> None:
+        # The bar sends treble first, then bass.
+        treble, bass = _signed(treble), _signed(bass)
         if TONE_MIN <= bass <= TONE_MAX:
             self.bass = bass
         if TONE_MIN <= treble <= TONE_MAX:
